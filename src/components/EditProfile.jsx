@@ -2,7 +2,7 @@ import { useState } from "react";
 import UserCard from "./UserCard";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
-import { useDispatch } from "react-redux";
+import { useStore } from "react-redux";
 import { addUser } from "../utils/userSlice";
 
 const EditProfile = ({ user }) => {
@@ -13,7 +13,7 @@ const EditProfile = ({ user }) => {
   const [gender, setGender] = useState(user.gender || "");
   const [about, setAbout] = useState(user.about || "");
   const [error, setError] = useState("");
-  const dispatch = useDispatch();
+  const store = useStore();
   const [showToast, setShowToast] = useState(false);
 
   const saveProfile = async () => {
@@ -32,7 +32,8 @@ const EditProfile = ({ user }) => {
         },
         { withCredentials: true }
       );
-      dispatch(addUser(res?.data?.data));
+      if (store.getState().user?._id !== user._id) return;
+      store.dispatch(addUser(res.data.data));
       setShowToast(true);
       setTimeout(() => {
         setShowToast(false);

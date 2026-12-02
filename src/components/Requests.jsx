@@ -1,39 +1,28 @@
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector, useStore } from "react-redux";
 import { addRequests, removeRequest } from "../utils/requestSlice";
-import { useEffect, useState } from "react";
+import useAccountData from "../utils/useAccountData";
 
 const Requests = () => {
   const requests = useSelector((store) => store.requests);
-  const dispatch = useDispatch();
+  const store = useStore();
+  useAccountData("/user/requests/received", addRequests);
 
   const reviewRequest = async (status, _id) => {
+    const userId = store.getState().user?._id;
     try {
-      const res = await axios.post(
+      await axios.post(
         BASE_URL + "/request/review/" + status + "/" + _id,
         {},
         { withCredentials: true }
       );
-      dispatch(removeRequest(_id));
+      const { user, requests } = store.getState();
+      if (user?._id === userId && requests) store.dispatch(removeRequest(_id));
     } catch (err) {
       console.error(err.response?.data || err.message);
     }
   };
-
-  const fetchRequests = async () => {
-    try {
-      const res = await axios.get(BASE_URL + "/user/requests/received", {
-        withCredentials: true,
-      });
-
-      dispatch(addRequests(res.data.data));
-    } catch (err) {}
-  };
-
-  useEffect(() => {
-    fetchRequests();
-  }, []);
 
   if (!requests) return;
 

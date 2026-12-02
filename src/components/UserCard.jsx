@@ -1,20 +1,22 @@
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
-import { useDispatch } from "react-redux";
+import { useStore } from "react-redux";
 import { removeUserFromFeed } from "../utils/feedSlice";
 
 const UserCard = ({ user }) => {
   const { _id, firstName, lastName, photoUrl, age, gender, about } = user;
-  const dispatch = useDispatch();
+  const store = useStore();
 
   const handleSendRequest = async (status, userId) => {
+    const accountId = store.getState().user?._id;
     try {
-      const res = await axios.post(
+      await axios.post(
         BASE_URL + "/request/send/" + status + "/" + userId,
         {},
         { withCredentials: true }
       );
-      dispatch(removeUserFromFeed(userId));
+      const { user, feed } = store.getState();
+      if (user?._id === accountId && feed) store.dispatch(removeUserFromFeed(userId));
     } catch (err) {
       console.error(err.response?.data || err.message);
     }
